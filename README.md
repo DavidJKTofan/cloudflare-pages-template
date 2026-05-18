@@ -50,6 +50,16 @@ Added `Functions/_middleware.js` from the GitHub Repo [Dynamic Social Previews M
 
 Don't forget to edit the file [_middleware.js](functions/_middleware.js) with your own title, description, and such.
 
+## Security defaults
+
+This template ships with a strict baseline so a fresh deploy is hardened out of the box. Review and adjust before going to production:
+
+- **`_headers`** sets `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`/`Cross-Origin-Resource-Policy`. The CSP is `default-src 'self'` with no `unsafe-inline` — if you add third-party scripts, fonts, or analytics, allowlist them explicitly.
+- **`functions/_middleware.js`** HTML-escapes everything it injects into the page and only echoes a whitelisted `myQuery` value into the social-preview URL. Do not remove the escaping or the regex when you customise the metadata — both block reflected XSS via the query string.
+- **No inline `<script>` or `onclick` handlers.** Scroll behaviour is wired up in `js/scroll-bindings.js` so the CSP can stay strict. Keep new JS in its own file.
+- **Static assets get long-lived caching** via versioned query strings on the `<link>`/`<script>` tags. Bump the `?nnnn` value when you change a file.
+- **Pages preview URLs** (`*.pages.dev`) are sent `X-Robots-Tag: noindex` so they stay out of search engines.
+
 ## More (Optional) Steps
 
 [Add custom headers to create Content Security Policies (CSP) and more](https://developers.cloudflare.com/pages/platform/headers/)
