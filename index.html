@@ -5,10 +5,13 @@
     <meta charset="utf-8">
     <meta name="keywords" content="cloudflare, pages, template, edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-	<meta name="robots" content="index, follow">
-	<title>Home | Cloudflare Pages web template</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="robots" content="index, follow">
+    <title>Home | Cloudflare Pages web template</title>
     <link rel="shortcut icon" type="image/png" href="favicon.png">
-	<!-- Metadata END -->
+    <!-- Metadata END -->
     
 	<!-- Stylesheets -->
 	<link rel="stylesheet" type="text/css" href="./css/bootstrap.min.css?1563">
@@ -68,7 +71,7 @@
 		<div class="row">
 			<div class="col-12">
 				<div class="text-center">
-					<a href="#" data-scroll-speed="1000" onclick="scrollToTarget('0',this)"><span class="fa fa-angle-down icon-md animated bounce animDelay08"></span></a>
+					<a href="#bloc-1" data-scroll-target="0" data-scroll-speed="1000"><span class="fa fa-angle-down icon-md animated bounce animDelay08"></span></a>
 				</div>
 			</div>
 		</div>
@@ -99,7 +102,7 @@
 <!-- bloc-1 END -->
 
 <!-- ScrollToTop Button -->
-<a class="bloc-button btn btn-d scrollToTop" onclick="scrollToTarget('1',this)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32"><path class="scroll-to-top-btn-icon" d="M30,22.656l-14-13-14,13"/></svg></a>
+<a class="bloc-button btn btn-d scrollToTop" href="#bloc-0" data-scroll-target="1"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32"><path class="scroll-to-top-btn-icon" d="M30,22.656l-14-13-14,13"/></svg></a>
 <!-- ScrollToTop Button END-->
 
 
@@ -111,6 +114,7 @@
 <!-- Additional JS -->
 <script src="./js/bootstrap.bundle.min.js?8537"></script>
 <script src="./js/blocs.min.js?4639"></script>
+<script src="./js/scroll-bindings.js" defer></script>
 <script src="./js/lazysizes.min.js" defer></script><!-- Additional JS END -->
 
 </body>

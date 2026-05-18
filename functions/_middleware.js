@@ -1,4 +1,24 @@
 // Source and credits to: https://github.com/pew/cloudflare-pages-social-preview
+//
+// Edit the metaTitle / metaDescription below for your own site.
+
+const metaTitle = "Cloudflare Pages Template"
+const metaDescription =
+  "Get started with Cloudflare Pages by deploying this pretty simple template on your own account, and start playing around."
+
+// Whitelist of characters allowed in the `myQuery` parameter that varies the
+// social preview image. Anything else is dropped to prevent injection.
+const SAFE_QUERY = /^[A-Za-z0-9 _.-]{1,64}$/
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
+
 class ElementHandler {
   constructor(ogtag) {
     this.ogtag = ogtag
@@ -11,37 +31,44 @@ class ElementHandler {
 export async function onRequest(context) {
   const { request, next } = context
   const res = await next()
-  const { searchParams, pathname } = new URL(request.url)
+  const url = new URL(request.url)
 
-  if (!(pathname === '/index.html' || pathname === '/')) {
+  if (!(url.pathname === "/index.html" || url.pathname === "/")) {
     return res
   }
 
-  // Metatags Variables (edit these!)
-  const metatitle = "Cloudflare Pages Template"
-  const metadescription = "Get started with Cloudflare Pages by deploying this pretty simple template on your own account, and start playing around."
+  // Only proceed when the upstream response is HTML — avoids rewriting
+  // non-HTML responses (e.g. errors, redirects) that hit this path.
+  const contentType = res.headers.get("content-type") || ""
+  if (!contentType.includes("text/html")) {
+    return res
+  }
 
-  let name = searchParams.get('myQuery')
-  let ogtag
+  const canonicalUrl = `${url.origin}${url.pathname}`
+  const rawQuery = url.searchParams.get("myQuery")
+  const safeQuery = rawQuery && SAFE_QUERY.test(rawQuery) ? rawQuery : null
+  const imageUrl = `${url.origin}/img/preview.png${
+    safeQuery ? `?myQuery=${encodeURIComponent(safeQuery)}` : ""
+  }`
 
-  // these are the metatags we want to inject into the site
-  ogtag = `
-    <meta property="og:title" content="${metatitle}" />
-    <meta property="og:description" content="${metadescription}" />
+  const ogtag = `
+    <meta property="og:title" content="${escapeHtml(metaTitle)}" />
+    <meta property="og:description" content="${escapeHtml(metaDescription)}" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="${request.url}" />
-    <meta property="og:image" content="${request.url}img/preview.png?${name ? 'myQuery=' + name : 'default'}" />
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
 
     <meta property="og:image:height" content="630" />
     <meta property="og:image:width" content="1200" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${metatitle}" />
-    <meta name="twitter:description" content="${metadescription}" />
+    <meta name="twitter:title" content="${escapeHtml(metaTitle)}" />
+    <meta name="twitter:description" content="${escapeHtml(metaDescription)}" />
 
-    <meta name="description" content="and even more stuff about my page" />
+    <meta name="description" content="${escapeHtml(metaDescription)}" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   `
 
-  return new HTMLRewriter().on('head', new ElementHandler(ogtag)).transform(res)
+  return new HTMLRewriter().on("head", new ElementHandler(ogtag)).transform(res)
 }
